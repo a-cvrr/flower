@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ты ещё злишься?</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(circle at 50% 40%,#2a0d42,#0d0517 75%) #0d0517;color:#f3e8ff;font:18px system-ui,sans-serif;text-align:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+main{position:absolute;top:26%;left:16px;right:16px}
+#face{font-size:84px}
+h1{font-size:30px;margin:12px 0}
+#hint{min-height:28px;color:#c9a6f0}
+button,a.b{position:fixed;top:64%;border:0;border-radius:40px;padding:14px 34px;font:700 20px system-ui,sans-serif;color:#fff;background:#8a35d6;box-shadow:0 0 24px #8a35d688;text-decoration:none;white-space:nowrap;transform:translate(-50%,-50%);transition:left .18s,top .18s,font-size .25s,padding .25s}
+#yes{left:30%;background:#3b2752;box-shadow:none}
+#no{left:70%;z-index:1}
+#yes{z-index:2}
+a.b{left:50%;top:72%}
+.h{position:fixed;pointer-events:none;animation:fly 2.6s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+</style>
+<main>
+  <h1 id="title">Ты ещё злишься?</h1>
+  <div id="hint"></div>
+</main>
+<button id="yes" type="button">Да</button>
+<button id="no" type="button">Нет</button>
+<script>
+const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand();}
+const $=id=>document.getElementById(id),yes=$('yes'),no=$('no');
+const lines=['Ой, не попала','Точно? Подумай ещё','Кнопка стесняется','Может, всё-таки «Нет»?','А за обнимашки?','А за вкусняшку?','Кнопка «Да» устала...','Всё, она сдаётся'];
+let n=0,last=0;
+function run(e){
+  e.preventDefault();last=Date.now();
+  if(n>=lines.length)return;
+  $('hint').textContent=lines[n];n++;
+  // прыжок по нижней части экрана, подальше от прежнего места
+  const b=yes.getBoundingClientRect(),w=b.width/2+10;let x,y,i=0;
+  do{x=w+Math.random()*(innerWidth-2*w);y=innerHeight*(.52+Math.random()*.42);}
+  while(Math.hypot(x-b.x-b.width/2,y-b.y-b.height/2)<120&&++i<30);
+  yes.style.left=x+'px';yes.style.top=y+'px';
+  no.style.fontSize=20+n*3+'px';no.style.padding=14+n*2+'px '+(34+n*3)+'px';
+  if(n===lines.length)yes.hidden=true;
+}
+yes.addEventListener('pointerdown',run);
+yes.addEventListener('click',e=>{if(e.detail===0)run(e);});
+function burst(){
+  for(let i=0;i<70;i++){
+    const h=document.createElement('div'),a=Math.random()*7,d=80+Math.random()*320;
+    h.className='h';h.textContent=['💜','💜','💖','✨','🌸'][i%5];
+    h.style.cssText=`left:50%;top:50%;font-size:${16+Math.random()*26}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--r:${Math.random()*360}deg`;
+    document.body.append(h);setTimeout(()=>h.remove(),2700);
+  }
+}
+no.addEventListener('click',()=>{
+  if(Date.now()-last<500)return;   // касание по «Да» не должно нажимать «Нет»
+  yes.remove();no.remove();
+  $('title').textContent='Ура! Люблю тебя';$('hint').textContent='У меня для тебя кое-что есть';
+  const a=document.createElement('a');a.className='b';a.href='index.html'+location.hash;a.textContent='Открыть розу';document.body.append(a);
+  burst();setInterval(burst,1800);
+});
+</script>
