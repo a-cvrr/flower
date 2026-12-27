@@ -3,15 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<title>Фиолетовый цветок</title>
-<meta name="claude:search" content="Темно-фиолетовая роза из слов «для тебя» на ночном фоне со звездами, светлячками и лепестками. Лепестки раскрываются при открытии, касание запускает искры и повторяет раскрытие.">
+<title>Сердечко</title>
 <style>
 :root{color-scheme:dark}
 html,body{height:100%;margin:0;overflow:hidden}
 body{background:radial-gradient(circle at 50% 50%,#2a0d42 0,#0d0517 75%);background-color:#0d0517}
 canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 </style>
-<canvas id="c" role="img" aria-label="Фиолетовая роза из слов «для тебя»"></canvas>
+<canvas id="c" role="img" aria-label="Фиолетовое сердце из слов «люблю тебя»"></canvas>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,59 +25,41 @@ function size(){
   c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0);
   S=Math.min(W*.98,H*.9,820);
   rose.width=txt.width=mask.width=rose.height=txt.height=mask.height=Math.round(S*D);
-  // слой из букв: "для•тебя•" строка за строкой
+  // слой из букв: "люблю•тебя•" строка за строкой
   const f=Math.max(5,S/75);
   tx.setTransform(D,0,0,D,0,0);tx.font='bold '+f*1.12+'px "Courier New",monospace';
   tx.textBaseline='top';tx.fillStyle='#fff';
-  const line='для•тебя•'.repeat(30);
-  for(let y=0,i=0;y<S;y+=f,i++) tx.fillText(line.slice(i*4%9),0,y);
+  const line='люблю•тебя•'.repeat(30);
+  for(let y=0,i=0;y<S;y+=f,i++) tx.fillText(line.slice(i*4%11),0,y);
   stars=Array.from({length:110},()=>({x:R()*W,y:R()*H,p:R()*7,ch:R()<.8?'.':'+'}));
   flies=Array.from({length:24},()=>({x:R()*W,y:R()*H,p:R()*7,s:.2+R()*.5}));
   petals=Array.from({length:16},()=>({x:R()*W,y:R()*H,p:R()*7,s:.3+R()*.6}));
 }
 
-// кольца лепестков снаружи внутрь: [сколько, длина, ширина (угол), поворот, яркость]
-const RINGS=[[5,.98,.95,0,62],[5,.85,.9,.63,66],[5,.71,.9,.2,62],[4,.57,1.05,.95,68],[3,.45,1.15,.2,60],[3,.34,1.2,1.35,70],[3,.24,1.15,2.5,62],[2,.16,1.35,.5,74]];
-
-function petal(len,half,light){
-  const a=Math.min(half,1.45),p=(ang,k)=>[Math.cos(ang)*len*k,Math.sin(ang)*len*k];
-  r.beginPath();r.moveTo(0,0);
-  r.bezierCurveTo(...p(-a*1.15,.35),...p(-a*1.05,.8),...p(-a*.72,.93));
-  r.bezierCurveTo(...p(-a*.45,1.1),...p(-a*.12,1.04),...p(0,.96));
-  r.bezierCurveTo(...p(a*.12,1.04),...p(a*.45,1.1),...p(a*.72,.93));
-  r.bezierCurveTo(...p(a*1.05,.8),...p(a*1.15,.35),0,0);
-  const g=r.createRadialGradient(0,0,0,0,0,len*1.03);
-  g.addColorStop(0,'hsl(270,90%,4%)');
-  g.addColorStop(.55,`hsl(270,80%,${light*.22}%)`);
-  g.addColorStop(.82,`hsl(273,70%,${light*.55}%)`);
-  g.addColorStop(1,`hsl(278,75%,${light}%)`);
-  r.shadowColor='#05000a';r.shadowBlur=Math.max(len*.13,rose.width*.022);
-  r.fillStyle=g;r.fill();r.shadowBlur=0;
-  r.lineWidth=rose.width*.007;r.lineJoin='round';
-  r.strokeStyle=`hsla(280,85%,${light+6}%,.85)`;
-  r.save();r.clip();r.beginPath();r.arc(0,0,len*.74,-a*1.3,a*1.3);r.arc(0,0,len*1.3,a*1.3,-a*1.3,true);r.clip();
-  r.beginPath();r.moveTo(...p(-a*1.05,.8));
-  r.bezierCurveTo(...p(-a*.45,1.1),...p(-a*.12,1.04),...p(0,.96));
-  r.bezierCurveTo(...p(a*.12,1.04),...p(a*.45,1.1),...p(a*1.05,.8));
-  r.lineWidth=rose.width*.018;r.stroke();r.restore();
-}
-
 const ease=v=>{v=Math.max(0,Math.min(1,v));return 1-Math.pow(1-v,3);};
 
+// сердце из вложенных слоёв: раскрываются снаружи внутрь, потом бьётся
 function paint(age,t){
   const s=rose.width,u=s/2;
   r.setTransform(1,0,0,1,0,0);r.clearRect(0,0,s,s);
+  const ph=(t%1.3)/1.3;
+  const beat=age>3&&!still?.045*(Math.exp(-Math.pow((ph-.12)/.06,2))+.7*Math.exp(-Math.pow((ph-.34)/.06,2))):0;
   r.translate(u,u);
-  RINGS.forEach(([n,len,half,turn,light],i)=>{
-    const o=ease((age-.3-i*.38)/1.8);            // внешние раскрываются первыми
-    const L=len*u*(.2+.8*o)*(still?1:1+Math.sin(t*1.1-i*.5)*.008);
-    for(let k=0;k<n;k++){
-      r.save();
-      r.rotate(turn+k*TAU/n+(1-o)*(1.6+i*.15));
-      if(i>2) r.translate(0,len*u*.2*o);             // сдвиг даёт спираль в центре
-      petal(L,half*(.55+.45*o),light*(.7+.3*o)*(1+.1*Math.sin(k*2.4+i)));
-      r.restore();
+  [1,.84,.68,.52,.37,.23].forEach((k,i)=>{
+    const o=ease((age-.2-i*.35)/1.4);if(!o)return;
+    const q=u/17.6*k*(.3+.7*o)*(.95+beat*(1+i*.25));
+    r.beginPath();
+    for(let j=0;j<=120;j++){
+      const a=j/120*TAU;
+      const px=16*Math.pow(Math.sin(a),3),py=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))-2.5;
+      r.lineTo(px*q,py*q);
     }
+    r.closePath();
+    const g=r.createRadialGradient(0,-q*3,0,0,0,q*18);
+    const l=42+i*4;
+    g.addColorStop(0,`hsl(270,85%,${l*.25}%)`);g.addColorStop(.6,`hsl(272,80%,${l*.6}%)`);g.addColorStop(1,`hsl(278,80%,${l}%)`);
+    r.globalAlpha=o;r.shadowColor='#05000a';r.shadowBlur=s*.035;r.fillStyle=g;r.fill();r.shadowBlur=0;
+    r.lineWidth=s*.008;r.strokeStyle=`hsl(282,90%,${l+22}%)`;r.stroke();r.globalAlpha=1;
   });
 }
 
